@@ -46,6 +46,9 @@ image the `Dockerfile` builds. `release.yml` publishes that image from every com
   module's page, and the adapter is ready only with both modules it needs.
 - **The modules are unpacked inside the container**, on `/var/tmp`, never in the directory
   lemonfiber mounts.
+- **Recordings are taken, never written by hand**, with `lemonfiber plugin record`: each
+  proof's under `recordings/`, each case of the contract's under `conformance/`. The
+  `recordings` job takes every one again with the adapter built from the tree.
 - **No `unwrap`, `expect`, `panic` or indexing** outside tests. The lints in `Cargo.toml`
   are the core's.
 - **The core's crates move with the train.** The `rev` in `Cargo.toml` is the core commit

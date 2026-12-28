@@ -40,6 +40,7 @@ crate built on the core's adapter kit, into the image `ghcr.io/lemonfiber-plugin
 | `Dockerfile` | The adapter's image |
 | `config/perses/` | The files Perses' directory starts with |
 | `recordings/` | What the pinned Perses answered each proof |
+| `conformance/` | One recording per case of `metrics.render@1`, answered by the adapter in front of the pinned Perses |
 | `targets.toml` | The lemonfiber its checks run against, and the core the adapter is built on |
 | `proofs.json` | What those checks said, committed |
 | `status.toml` | The requirements this repository holds |

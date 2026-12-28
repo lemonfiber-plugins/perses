@@ -1,20 +1,10 @@
 {
   "recorded_from": "persesdev/perses@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d",
   "note": "Perses' health, asked of a fresh instance from the pinned image after its first start: its database up and its release, 0.55.2.",
-  "request": {
-    "method": "GET",
-    "path": "/api/v1/health"
-  },
+  "request": {"method": "GET", "path": "/api/v1/health"},
   "response": {
     "status": 200,
-    "headers": {
-      "content-type": "application/json"
-    },
-    "json": {
-      "buildTime": "2026-12-16",
-      "version": "0.55.2",
-      "commit": "828e2336946a7a1a605b188217980f2576362e6e",
-      "database": true
-    }
+    "headers": {"content-type": "application/json"},
+    "json": {"buildTime": "2026-12-16", "commit": "828e2336946a7a1a605b188217980f2576362e6e", "database": true, "version": "0.55.2"}
   }
 }

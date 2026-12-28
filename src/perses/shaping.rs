@@ -42,6 +42,12 @@ const LONGEST: usize = 75;
 /// How many digits of a digest a datasource is marked with.
 const MARKED: usize = 32;
 
+/// What the list beside a panel says of each line: its last value.
+const LAST: &str = "last-number";
+
+/// What a query names the labels its lines are told apart by after.
+const APART: &str = " by (";
+
 /// What a panel is pointed at by, before its key.
 pub const PANEL: &str = "#/spec/panels/";
 
@@ -71,14 +77,35 @@ pub fn mark(source: &Datasource) -> String {
         .collect()
 }
 
+/// How Perses is to name each line of `query`: by the values of the labels the query tells them
+/// apart by; nothing where it names none.
+fn named(query: &str) -> Option<String> {
+    let (_, after) = query.split_once(APART)?;
+    let (labels, _) = after.split_once(')')?;
+    let values: Vec<String> = labels
+        .split(',')
+        .map(str::trim)
+        .filter(|label| !label.is_empty())
+        .map(|label| format!("{{{{{label}}}}}"))
+        .collect();
+    (!values.is_empty()).then(|| values.join(", "))
+}
+
 /// `dashboard` as Perses draws it: a panel a query, two abreast, each reading the datasource
-/// lemonfiber provisions.
+/// lemonfiber provisions, its lines listed beside it with their last value.
 #[must_use]
 pub fn drawn(dashboard: &Dashboard) -> Vec<u8> {
     let abreast = COLUMNS / WIDTH;
     let mut panels = Map::new();
     let mut placed = Vec::new();
     for (at, panel) in dashboard.panels.iter().enumerate() {
+        let mut query = json!({
+            "datasource": { "kind": KIND, "name": SOURCE },
+            "query": panel.query,
+        });
+        if let (Some(query), Some(name)) = (query.as_object_mut(), named(&panel.query)) {
+            query.insert("seriesNameFormat".to_owned(), json!(name));
+        }
         placed.push(json!({
             "x": at % abreast * WIDTH,
             "y": at / abreast * HEIGHT,
@@ -92,17 +119,16 @@ pub fn drawn(dashboard: &Dashboard) -> Vec<u8> {
                 "kind": "Panel",
                 "spec": {
                     "display": { "name": panel.title },
-                    "plugin": { "kind": DRAWS, "spec": {} },
+                    "plugin": {
+                        "kind": DRAWS,
+                        "spec": {
+                            "legend": { "position": "right", "mode": "table", "values": [LAST] },
+                        },
+                    },
                     "queries": [{
                         "kind": "TimeSeriesQuery",
                         "spec": {
-                            "plugin": {
-                                "kind": "PrometheusTimeSeriesQuery",
-                                "spec": {
-                                    "datasource": { "kind": KIND, "name": SOURCE },
-                                    "query": panel.query,
-                                },
-                            },
+                            "plugin": { "kind": "PrometheusTimeSeriesQuery", "spec": query },
                         },
                     }],
                 },

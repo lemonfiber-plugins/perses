@@ -881,6 +881,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "lemonfiber-plugin"
+version = "0.19.2"
+source = "git+https://github.com/lemonfiber/lemonfiber?rev=5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a#5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a"
+dependencies = [
+ "lemonfiber-bundle",
+ "lemonfiber-bundled",
+ "lemonfiber-conformance",
+ "lemonfiber-contract",
+ "lemonfiber-manifest",
+ "regex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "toml",
+ "url",
+]
+
+[[package]]
 name = "lemonfiber-ports"
 version = "0.19.2"
 source = "git+https://github.com/lemonfiber/lemonfiber?rev=5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a#5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a"
@@ -1056,6 +1075,7 @@ dependencies = [
  "lemonfiber-contract",
  "lemonfiber-fixtures",
  "lemonfiber-pinned",
+ "lemonfiber-plugin",
  "lemonfiber-ports",
  "reqwest",
  "serde_json",
