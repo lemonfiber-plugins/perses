@@ -1,9 +1,8 @@
 #:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a/contract/plugin-manifest.schema.json
-# Perses as the metrics renderer, which the bundle neither ships nor offers, standing in
-# for Grafana (F14-R31). It is held inside the stack, draws only what lemonfiber provisions
-# and lets nobody save anything in it. The adapter this repository builds speaks
-# lemonfiber's metrics.render contract in front of it, writing the dashboards and the
-# datasource lemonfiber hands it as Perses' own provisioning.
+# Perses as the metrics renderer, standing in for Grafana (F14-R31). It is held inside the
+# stack, draws only what lemonfiber provisions and lets nobody save anything in it. The
+# adapter this repository builds speaks lemonfiber's metrics.render contract in front of it,
+# writing the dashboards and the datasource lemonfiber hands it as Perses' own provisioning.
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
 
@@ -60,6 +59,24 @@ PERSES_SECURITY_AUTHORIZATION_PROVIDER_NATIVE_GUEST_PERMISSIONS_0_SCOPES_0  = "*
 PERSES_SECURITY_ENABLE_AUTH                                                 = "true"
 PERSES_SECURITY_ENCRYPTION_KEY                                              = { secret = "encryption-key" }
 PERSES_SECURITY_READONLY                                                    = "true"
+
+[[service]]
+id            = "perses-adapter"
+name          = "Perses adapter"
+image         = "ghcr.io/lemonfiber-plugins/perses"
+digest        = "sha256:93387cf54a78e1e7ae203376ce4da74430e62d4a485e95d270456362cd3b20a2"
+tag           = "main-e416c619467a"
+criticality   = "enhancing"
+reaches       = ""
+asks_for      = "Nothing beyond this machine. It answers lemonfiber's metrics.render contract in front of Perses, beside it: it writes the dashboards and the datasource lemonfiber hands it into Perses' own directory, signs in to Perses as its administrator to read back what it holds, and asks lemonfiber once for the certificate Perses is to trust, which core@perses covers too."
+config_path   = "/config"
+listens       = 8080
+speaks        = ["metrics.render@1"]
+provides      = ["metrics.render"]
+fronts        = "perses"
+shares_config = "/perses"
+posture       = "confined"
+upstream      = { password = { secret = "admin-password" } }
 
 [[secret]]
 id     = "admin-password"

@@ -8,5 +8,8 @@
 # The contract `metrics.render@1` is the core's; this adapter fills it in front of Perses.
 
 requirement = [
-  { id = "ARCH-R548", state = "open" },
+  { id = "ARCH-R548", state = "done", evidence = ["src/perses.rs", "src/perses/shaping.rs", "src/perses/tests.rs::it_is_provisioned_owner_only_and_holds_what_it_was_handed", "src/perses/tests.rs::an_address_presenting_another_certificate_is_refused_and_nothing_written", "src/perses/shaping/tests.rs::the_datasource_trusts_the_one_certificate_with_its_key_kept_in_the_secret", "tests/conformance.rs::every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with"] },
+  { id = "ARCH-R988", state = "done", evidence = ["tests/conformance.rs::every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with", "tests/conformance.rs::the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it"] },
+  { id = "K1-R1", state = "done", evidence = ["plugin.toml::internal = true", "plugin.toml::perses.guarded"] },
+  { id = "K1-R4", state = "done", evidence = ["plugin.toml::perses.saves-nothing", "src/perses/tests.rs::what_it_already_holds_is_unchanged_and_anything_else_is_changed", "src/perses/tests.rs::a_dashboard_no_longer_generated_is_taken_away_and_gone_once_perses_starts_again"] },
 ]

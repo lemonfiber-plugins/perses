@@ -1,324 +1,257 @@
 {
   "recorded_from": "persesdev/perses@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d",
   "note": "The page of the module Perses draws a series with, asked of a fresh instance from the pinned image by a caller presenting nothing: served, so every module was unpacked and this one is loaded.",
-  "request": {
-    "method": "GET",
-    "path": "/plugins/TimeSeriesChart/mf-manifest.json"
-  },
+  "request": {"method": "GET", "path": "/plugins/TimeSeriesChart/mf-manifest.json"},
   "response": {
     "status": 200,
-    "headers": {
-      "content-type": "application/json"
-    },
+    "headers": {"content-type": "application/json"},
     "json": {
-      "id": "TimeSeriesChart",
-      "name": "TimeSeriesChart",
-      "metaData": {
-        "name": "TimeSeriesChart",
-        "type": "app",
-        "buildInfo": {
-          "buildVersion": "0.14.2",
-          "buildName": "@perses-dev/timeseries-chart-plugin"
-        },
-        "remoteEntry": {
-          "name": "__mf/js/TimeSeriesChart.f847f137.js",
-          "path": "",
-          "type": "global"
-        },
-        "types": {
-          "path": "",
-          "name": "",
-          "zip": "",
-          "api": ""
-        },
-        "globalName": "TimeSeriesChart_0_14_2",
-        "pluginVersion": "2.9.2",
-        "getPublicPath": "function() { const prefix = window.PERSES_PLUGIN_ASSETS_PATH || window.PERSES_APP_CONFIG?.api_prefix || \"\"; return prefix + \"/plugins/TimeSeriesChart~0.14.2/\"; }"
-      },
-      "shared": [
-        {
-          "id": "TimeSeriesChart:@emotion/react",
-          "name": "@emotion/react",
-          "version": "11.14.0",
-          "singleton": true,
-          "requiredVersion": "^11.11.3",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/6274.d23a557b.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:@emotion/styled",
-          "name": "@emotion/styled",
-          "version": "11.14.1",
-          "singleton": true,
-          "requiredVersion": "^11.14.1",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/1616.ba83afcf.js",
-                "__mf/js/async/9235.dbd7c000.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:@hookform/resolvers",
-          "name": "@hookform/resolvers",
-          "version": "5.9.1",
-          "singleton": true,
-          "requiredVersion": "^5.9.1",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/5587.7b91c306.js",
-                "__mf/js/async/7968.ef19251f.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:@perses-dev/components",
-          "name": "@perses-dev/components",
-          "version": "0.55.2",
-          "singleton": true,
-          "requiredVersion": "^0.55.2",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/1245.7b1593eb.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": [
-                "__mf/css/async/1245.85c2cbf6.css"
-              ]
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:@perses-dev/dashboards",
-          "name": "@perses-dev/dashboards",
-          "version": "0.55.2",
-          "singleton": true,
-          "requiredVersion": "^0.55.2",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/6609.3051f273.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:@perses-dev/plugin-system",
-          "name": "@perses-dev/plugin-system",
-          "version": "0.55.2",
-          "singleton": true,
-          "requiredVersion": "^0.55.2",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/6384.99b803e9.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:date-fns",
-          "name": "date-fns",
-          "version": "4.4.0",
-          "singleton": true,
-          "requiredVersion": "^4.4.0",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/7192.4384ff50.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:echarts",
-          "name": "echarts",
-          "version": "5.5.0",
-          "singleton": true,
-          "requiredVersion": "^undefined",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/873.0623cd78.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:lodash",
-          "name": "lodash",
-          "version": "4.18.1",
-          "singleton": true,
-          "requiredVersion": "^4.18.1",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/392.c935d287.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:react-dom",
-          "name": "react-dom",
-          "version": "18.3.1",
-          "singleton": true,
-          "requiredVersion": "18.2.0",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/8470.fef5d4c8.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:react",
-          "name": "react",
-          "version": "18.3.1",
-          "singleton": true,
-          "requiredVersion": "18.2.0",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/4121.f18237a5.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        },
-        {
-          "id": "TimeSeriesChart:date-fns-tz",
-          "name": "date-fns-tz",
-          "version": "3.2.0",
-          "singleton": true,
-          "requiredVersion": "^3.2.0",
-          "assets": {
-            "js": {
-              "async": [],
-              "sync": [
-                "__mf/js/async/7978.42b17195.js"
-              ]
-            },
-            "css": {
-              "async": [],
-              "sync": []
-            }
-          },
-          "fallback": ""
-        }
-      ],
-      "remotes": [],
       "exposes": [
         {
-          "id": "TimeSeriesChart:TimeSeriesChart",
-          "name": "TimeSeriesChart",
           "assets": {
-            "js": {
-              "sync": [
-                "__mf/js/async/7955.35c0842d.js",
-                "__mf/js/async/2490.5353cd99.js",
-                "__mf/js/async/5182.c55bcb46.js",
-                "__mf/js/async/7151.d888e86c.js",
-                "__mf/js/async/836.7def5767.js",
-                "__mf/js/async/__federation_expose_TimeSeriesChart.1fb61eaf.js"
-              ],
-              "async": [
-                "__mf/js/async/4670.3261ef5e.js",
-                "__mf/js/async/7384.66d0377d.js",
-                "__mf/js/async/9588.adb98394.js",
-                "__mf/js/async/5071.1c29a11f.js",
-                "__mf/js/async/4134.b3a09957.js",
-                "__mf/js/async/6625.56dbfebc.js",
-                "__mf/js/async/lib-router.72c759bc.js",
-                "__mf/js/async/8356.fddee12f.js",
-                "__mf/js/async/7633.39badaeb.js",
-                "__mf/js/async/4077.a224d739.js",
-                "__mf/js/async/4496.c2fbb775.js",
-                "__mf/js/async/9700.3ad34e9f.js"
-              ]
-            },
             "css": {
-              "sync": [],
-              "async": [
-                "__mf/css/async/1245.85c2cbf6.css"
-              ]
+              "async": ["__mf/css/async/1245.85c2cbf6.css"],
+              "sync": []
+            },
+            "js": {
+              "async": ["__mf/js/async/4670.3261ef5e.js", "__mf/js/async/7384.66d0377d.js", "__mf/js/async/9588.adb98394.js", "__mf/js/async/5071.1c29a11f.js", "__mf/js/async/4134.b3a09957.js", "__mf/js/async/6625.56dbfebc.js", "__mf/js/async/lib-router.72c759bc.js", "__mf/js/async/8356.fddee12f.js", "__mf/js/async/7633.39badaeb.js", "__mf/js/async/4077.a224d739.js", "__mf/js/async/4496.c2fbb775.js", "__mf/js/async/9700.3ad34e9f.js"],
+              "sync": ["__mf/js/async/7955.35c0842d.js", "__mf/js/async/2490.5353cd99.js", "__mf/js/async/5182.c55bcb46.js", "__mf/js/async/7151.d888e86c.js", "__mf/js/async/836.7def5767.js", "__mf/js/async/__federation_expose_TimeSeriesChart.1fb61eaf.js"]
             }
           },
+          "id": "TimeSeriesChart:TimeSeriesChart",
+          "name": "TimeSeriesChart",
           "path": "./TimeSeriesChart"
+        }
+      ],
+      "id": "TimeSeriesChart",
+      "metaData": {
+        "buildInfo": {"buildName": "@perses-dev/timeseries-chart-plugin", "buildVersion": "0.14.2"},
+        "getPublicPath": "function() { const prefix = window.PERSES_PLUGIN_ASSETS_PATH || window.PERSES_APP_CONFIG?.api_prefix || \"\"; return prefix + \"/plugins/TimeSeriesChart~0.14.2/\"; }",
+        "globalName": "TimeSeriesChart_0_14_2",
+        "name": "TimeSeriesChart",
+        "pluginVersion": "2.9.2",
+        "remoteEntry": {"name": "__mf/js/TimeSeriesChart.f847f137.js", "path": "", "type": "global"},
+        "type": "app",
+        "types": {"api": "", "name": "", "path": "", "zip": ""}
+      },
+      "name": "TimeSeriesChart",
+      "remotes": [],
+      "shared": [
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/6274.d23a557b.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@emotion/react",
+          "name": "@emotion/react",
+          "requiredVersion": "^11.11.3",
+          "singleton": true,
+          "version": "11.14.0"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/1616.ba83afcf.js", "__mf/js/async/9235.dbd7c000.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@emotion/styled",
+          "name": "@emotion/styled",
+          "requiredVersion": "^11.14.1",
+          "singleton": true,
+          "version": "11.14.1"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/5587.7b91c306.js", "__mf/js/async/7968.ef19251f.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@hookform/resolvers",
+          "name": "@hookform/resolvers",
+          "requiredVersion": "^5.9.1",
+          "singleton": true,
+          "version": "5.9.1"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": ["__mf/css/async/1245.85c2cbf6.css"]
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/1245.7b1593eb.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@perses-dev/components",
+          "name": "@perses-dev/components",
+          "requiredVersion": "^0.55.2",
+          "singleton": true,
+          "version": "0.55.2"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/6609.3051f273.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@perses-dev/dashboards",
+          "name": "@perses-dev/dashboards",
+          "requiredVersion": "^0.55.2",
+          "singleton": true,
+          "version": "0.55.2"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/6384.99b803e9.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:@perses-dev/plugin-system",
+          "name": "@perses-dev/plugin-system",
+          "requiredVersion": "^0.55.2",
+          "singleton": true,
+          "version": "0.55.2"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/7192.4384ff50.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:date-fns",
+          "name": "date-fns",
+          "requiredVersion": "^4.4.0",
+          "singleton": true,
+          "version": "4.4.0"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/873.0623cd78.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:echarts",
+          "name": "echarts",
+          "requiredVersion": "^undefined",
+          "singleton": true,
+          "version": "5.5.0"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/392.c935d287.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:lodash",
+          "name": "lodash",
+          "requiredVersion": "^4.18.1",
+          "singleton": true,
+          "version": "4.18.1"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/8470.fef5d4c8.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:react-dom",
+          "name": "react-dom",
+          "requiredVersion": "18.2.0",
+          "singleton": true,
+          "version": "18.3.1"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/4121.f18237a5.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:react",
+          "name": "react",
+          "requiredVersion": "18.2.0",
+          "singleton": true,
+          "version": "18.3.1"
+        },
+        {
+          "assets": {
+            "css": {
+              "async": [],
+              "sync": []
+            },
+            "js": {
+              "async": [],
+              "sync": ["__mf/js/async/7978.42b17195.js"]
+            }
+          },
+          "fallback": "",
+          "id": "TimeSeriesChart:date-fns-tz",
+          "name": "date-fns-tz",
+          "requiredVersion": "^3.2.0",
+          "singleton": true,
+          "version": "3.2.0"
         }
       ]
     }
