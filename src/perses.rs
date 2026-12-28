@@ -76,9 +76,8 @@ pub struct Perses {
     password: Arc<dyn Holding>,
 }
 
-/// The files of the provisioning that are the adapter's.
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Files {
+/// The files of the provisioning that are the adapter's, as they stand.
+struct Standing {
     /// Each dashboard's file, by its name.
     dashboards: BTreeMap<String, Vec<u8>>,
     /// The datasource's file, where there is one.
@@ -208,7 +207,7 @@ impl Perses {
     }
 
     /// The files that are the adapter's, as they stand.
-    async fn standing(&self) -> Result<Files, Unshared> {
+    async fn standing(&self) -> Result<Standing, Unshared> {
         let directory = self.dashboards_in()?;
         let mut dashboards = BTreeMap::new();
         for name in directory.names().await? {
@@ -223,32 +222,34 @@ impl Perses {
             .provisioning()?
             .read(&SharedName::new(DATASOURCE)?)
             .await?;
-        Ok(Files {
+        Ok(Standing {
             dashboards,
             datasource,
         })
     }
 
-    /// Write every one of `files`, and take away each dashboard's of `standing` that is not
-    /// among them.
-    async fn written(&self, files: &Files, standing: &Files) -> Result<(), Unshared> {
+    /// Write each of `dashboards` and the `datasource`, and take away each dashboard's file of
+    /// `standing` that is not among them.
+    async fn written(
+        &self,
+        dashboards: BTreeMap<String, Vec<u8>>,
+        datasource: Vec<u8>,
+        standing: &Standing,
+    ) -> Result<(), Unshared> {
         let directory = self.dashboards_in()?;
-        for (name, bytes) in &files.dashboards {
-            directory
-                .write(&SharedName::new(name)?, bytes.clone(), WRITTEN)
-                .await?;
-        }
         for name in standing.dashboards.keys() {
-            if !files.dashboards.contains_key(name) {
+            if !dashboards.contains_key(name) {
                 directory.remove(&SharedName::new(name)?).await?;
             }
         }
-        if let Some(bytes) = &files.datasource {
-            self.provisioning()?
-                .write(&SharedName::new(DATASOURCE)?, bytes.clone(), WRITTEN)
+        for (name, bytes) in dashboards {
+            directory
+                .write(&SharedName::new(&name)?, bytes, WRITTEN)
                 .await?;
         }
-        Ok(())
+        self.provisioning()?
+            .write(&SharedName::new(DATASOURCE)?, datasource, WRITTEN)
+            .await
     }
 
     /// Nothing once Perses holds each of `wanted` and the datasource marked `mark`, asked
@@ -321,11 +322,7 @@ impl Rendering for Perses {
         let datasource = shaping::datasource(source, &certificate).ok_or_else(|| {
             refused("the certificate it was told to pin names nothing it is presented as")
         })?;
-        let files = Files {
-            dashboards,
-            datasource: Some(datasource),
-        };
-        self.written(&files, &standing)
+        self.written(dashboards, datasource, &standing)
             .await
             .map_err(|why| unshared(&why))?;
         self.took_up(&token, wanted, &mark).await?;

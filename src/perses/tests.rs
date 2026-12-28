@@ -389,16 +389,21 @@ async fn what_perses_never_takes_up_is_said() {
         .provision(&provisioning)
         .await
         .is_ok());
-    let unread = Fake::by_path(vec![
-        ("/native/login", signed_in()),
-        ("/api/v1/", Answer::reply(200, "[]")),
-    ]);
+    let drawn = std::fs::read_to_string(directory.dashboards().join("stack.json"));
+    let unsourced = drawn.map(|one| format!("[{one}]")).unwrap_or_default();
 
     tokio::time::pause();
-    assert_eq!(
-        detail(directory.perses(unread).provision(&provisioning).await),
-        "it did not take up what it was provisioned with within 10 seconds"
-    );
+    for listed in ["[]", unsourced.as_str()] {
+        let fake = Fake::by_path(vec![
+            ("/native/login", signed_in()),
+            ("/api/v1/dashboards", Answer::reply(200, listed)),
+            ("/api/v1/", Answer::reply(200, "[]")),
+        ]);
+        assert_eq!(
+            detail(directory.perses(fake).provision(&provisioning).await),
+            "it did not take up what it was provisioned with within 10 seconds"
+        );
+    }
 }
 
 #[tokio::test]

@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/237e3eaa427f108034a816efe629466412b95277/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a/contract/plugin-manifest.schema.json
 # Perses as the metrics renderer, which the bundle neither ships nor offers, standing in
 # for Grafana (F14-R31). It is held inside the stack, draws only what lemonfiber provisions
 # and lets nobody save anything in it. The adapter this repository builds speaks
