@@ -1,0 +1,139 @@
+{
+  "recorded_from": "persesdev/perses@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d",
+  "note": "Perses' configuration, asked of a fresh instance from the pinned image by a caller presenting nothing: the settings the manifest gives it, its encryption key masked.",
+  "request": {
+    "method": "GET",
+    "path": "/api/config"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "json": {
+      "security": {
+        "readonly": true,
+        "cookie": {
+          "same_site": "lax",
+          "secure": false
+        },
+        "encryption_key": "<secret>",
+        "enable_auth": true,
+        "authorization": {
+          "provider": {
+            "native": {
+              "enable": true,
+              "check_latest_update_interval": "30s",
+              "guest_permissions": [
+                {
+                  "actions": [
+                    "read"
+                  ],
+                  "scopes": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "authentication": {
+          "access_token_ttl": "15m",
+          "refresh_token_ttl": "1d",
+          "disable_sign_up": true,
+          "providers": {
+            "enable_native": true
+          }
+        },
+        "cors": {
+          "enable": false
+        }
+      },
+      "database": {
+        "file": {
+          "folder": "/tmp/perses",
+          "extension": "json",
+          "case_sensitive": false
+        }
+      },
+      "dashboard": {},
+      "provisioning": {
+        "folders": [
+          "/perses/provisioning"
+        ],
+        "interval": "1h",
+        "enable_watch": true
+      },
+      "datasource": {
+        "global": {
+          "disable": false
+        },
+        "project": {
+          "disable": true
+        },
+        "disable_local": true,
+        "proxy": {
+          "deny_private_networks": false,
+          "http": {
+            "allowed_schemes": [
+              "https"
+            ],
+            "max_idle_conns": 100,
+            "max_idle_conns_per_host": 10,
+            "default_timeout": "30s",
+            "max_timeout": "30s"
+          }
+        }
+      },
+      "variable": {
+        "global": {
+          "disable": false
+        },
+        "project": {
+          "disable": false
+        },
+        "disable_local": false
+      },
+      "ephemeral_dashboard": {
+        "enable": false,
+        "cleanup_interval": "0s"
+      },
+      "frontend": {
+        "disable": false,
+        "explorer": {
+          "enable": false
+        },
+        "auto_refresh": {
+          "options": [
+            "0s",
+            "5s",
+            "10s",
+            "15s",
+            "30s",
+            "60s"
+          ]
+        }
+      },
+      "plugin": {
+        "path": "/perses/plugins",
+        "archive_paths": [
+          "/etc/perses/plugins-archive"
+        ],
+        "enable_dev": false,
+        "enabled": [
+          "prometheus",
+          "timeserieschart"
+        ]
+      },
+      "search": {
+        "check_latest_update_interval": "30s",
+        "index_keys": {
+          "dashboard": [
+            "metadata.name",
+            "spec.display.name"
+          ]
+        }
+      }
+    }
+  }
+}

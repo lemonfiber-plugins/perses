@@ -1,0 +1,17 @@
+{
+  "recorded_from": "persesdev/perses@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d",
+  "note": "A new account, asked of a fresh instance from the pinned image by a caller presenting nothing: no save is taken, by a method the path does not answer.",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/users"
+  },
+  "response": {
+    "status": 405,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "json": {
+      "message": "Method Not Allowed"
+    }
+  }
+}

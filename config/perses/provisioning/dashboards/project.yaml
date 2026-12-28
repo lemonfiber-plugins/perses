@@ -1,0 +1,7 @@
+# Where the dashboards lemonfiber generates are kept, each a .json file beside this one.
+kind: Project
+metadata:
+  name: lemonfiber
+spec:
+  display:
+    name: lemonfiber

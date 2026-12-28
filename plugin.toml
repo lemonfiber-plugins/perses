@@ -1,0 +1,125 @@
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/237e3eaa427f108034a816efe629466412b95277/contract/plugin-manifest.schema.json
+# Perses as the metrics renderer, which the bundle neither ships nor offers, standing in
+# for Grafana (F14-R31). It is held inside the stack, draws only what lemonfiber provisions
+# and lets nobody save anything in it. The adapter this repository builds speaks
+# lemonfiber's metrics.render contract in front of it, writing the dashboards and the
+# datasource lemonfiber hands it as Perses' own provisioning.
+#
+# Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
+
+schema_version = 1
+
+[plugin]
+id          = "perses"
+name        = "Perses"
+version     = "0.19.2"
+description = "Draws what your stack's services measure of themselves, on dashboards to look at and not to change"
+without_it  = "The dashboards the web surface draws, and no others"
+upstream    = "https://github.com/perses/perses"
+license     = "Apache-2.0"
+forms       = ["full"]
+
+[[service]]
+id          = "perses"
+name        = "Perses"
+image       = "persesdev/perses"
+digest      = "sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d"
+tag         = "v0.55.2"
+port        = 13001
+listens     = 8080
+bind        = "lan"
+# Measured with the image pulled: its first start unpacks 32 modules, 266 MB, before it opens
+# its listener, and answered in 28s at the slowest; a later start answered in 12s.
+health      = { kind = "http", path = "/api/v1/health", timeout_s = 120 }
+criticality = "enhancing"
+memory_mib  = 60
+reaches     = ""
+asks_for    = "Nothing beyond this machine. Perses has no usage report and no update check, and it is held inside the stack, so nothing it asked for would get out. The numbers it draws are kept by lemonfiber itself, on this machine and outside the stack, so installing it asks you to approve core@perses, which lets it ask lemonfiber for them and nothing else."
+config_path = "/perses"
+user_mode   = "uid"
+rebuilt     = ["plugins"]
+# In memory: what Perses holds is what its provisioning says, read again at each start.
+tmpfs       = ["/tmp"]
+network     = { internal = true }
+
+[service.env]
+PERSES_DATABASE_FILE_FOLDER                                                 = "/tmp/perses"
+PERSES_DATASOURCE_DISABLE_LOCAL                                             = "true"
+PERSES_DATASOURCE_PROJECT_DISABLE                                           = "true"
+PERSES_DATASOURCE_PROXY_HTTP_ALLOWED_SCHEMES_0                              = "https"
+PERSES_PLUGIN_ENABLED_0                                                     = "Prometheus"
+PERSES_PLUGIN_ENABLED_1                                                     = "TimeSeriesChart"
+PERSES_PLUGIN_PATH                                                          = "/perses/plugins"
+PERSES_PROVISIONING_ENABLE_WATCH                                            = "true"
+PERSES_PROVISIONING_FOLDERS_0                                               = "/perses/provisioning"
+PERSES_SECURITY_AUTHENTICATION_DISABLE_SIGN_UP                              = "true"
+PERSES_SECURITY_AUTHENTICATION_PROVIDERS_ENABLE_NATIVE                      = "true"
+PERSES_SECURITY_AUTHORIZATION_PROVIDER_NATIVE_GUEST_PERMISSIONS_0_ACTIONS_0 = "read"
+PERSES_SECURITY_AUTHORIZATION_PROVIDER_NATIVE_GUEST_PERMISSIONS_0_SCOPES_0  = "*"
+PERSES_SECURITY_ENABLE_AUTH                                                 = "true"
+PERSES_SECURITY_ENCRYPTION_KEY                                              = { secret = "encryption-key" }
+PERSES_SECURITY_READONLY                                                    = "true"
+
+[[secret]]
+id     = "admin-password"
+of     = "perses"
+minted = true
+why    = "The password Perses' one account, admin, signs in with. The adapter in front of it signs in with it too"
+
+[[secret]]
+id     = "encryption-key"
+of     = "perses"
+minted = true
+why    = "What Perses signs its sessions with, and encrypts the key it reads lemonfiber's metrics with, so neither is held under the one every Perses ships"
+
+[[proof]]
+id      = "perses.health"
+service = "perses"
+title   = "Perses answers its health with its database and its release"
+fixture = "recordings/perses/health.json"
+why     = """
+A port answering is not Perses. Its health says its database is up and names
+the release it is, which says the pinned image started and carries it.
+"""
+request = { method = "GET", path = "/api/v1/health" }
+expect  = { status = 200, json = { "/database" = true, "/version" = "0.55.2" } }
+
+[[proof]]
+id      = "perses.guarded"
+service = "perses"
+title   = "Perses shows its dashboards to nobody presenting nothing"
+fixture = "recordings/perses/dashboards-guarded.json"
+why     = """
+Perses is reached on the household's network, and ships answering whoever
+asks. Its dashboards draw what the household's services do, so a Perses with
+its sign-in off would show that to every device that can reach it.
+"""
+request = { method = "GET", path = "/api/v1/dashboards" }
+expect  = { status = 401 }
+
+[[proof]]
+id      = "perses.saves-nothing"
+service = "perses"
+title   = "Perses saves nothing for anybody who asks"
+fixture = "recordings/perses/save-refused.json"
+why     = """
+The dashboards are the ones lemonfiber makes, and Perses has no way to hold
+one alone unchanged. So it takes no save at all, a new account among them,
+which signing up would make for whoever asked first.
+"""
+request = { method = "POST", path = "/api/v1/users" }
+expect  = { status = 405 }
+
+[[proof]]
+id      = "perses.tells-no-key"
+service = "perses"
+title   = "Perses tells a caller presenting nothing how it is set up and no key"
+fixture = "recordings/perses/config.json"
+why     = """
+Perses answers its configuration to whoever asks, since its page reads it
+before anybody signs in. It says that saving and signing up are off, and
+masks the key it encrypts with. Where lemonfiber answers and the key it is
+asked with are in no part of it.
+"""
+request = { method = "GET", path = "/api/config" }
+expect  = { status = 200, json = { "/security/readonly" = true, "/security/enable_auth" = true, "/security/authentication/disable_sign_up" = true, "/security/encryption_key" = "<secret>" } }
