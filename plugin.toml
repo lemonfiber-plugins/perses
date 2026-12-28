@@ -12,7 +12,7 @@ schema_version = 1
 [plugin]
 id          = "perses"
 name        = "Perses"
-version     = "0.19.2"
+version     = "0.20.0"
 description = "Draws what your stack's services measure of themselves, on dashboards to look at and not to change"
 without_it  = "The dashboards the web surface draws, and no others"
 upstream    = "https://github.com/perses/perses"

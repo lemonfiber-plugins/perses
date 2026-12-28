@@ -1,5 +1,36 @@
 {
   "lemonfiber": "5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a",
   "against": "recordings",
-  "proofs": []
+  "proofs": [
+    {
+      "id": "perses.health",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "id": "perses.draws",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "id": "perses.guarded",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "id": "perses.saves-nothing",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
+      "id": "perses.tells-no-key",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    }
+  ]
 }
