@@ -46,6 +46,7 @@ network     = { internal = true }
 PERSES_DATABASE_FILE_FOLDER                                                 = "/tmp/perses"
 PERSES_DATASOURCE_DISABLE_LOCAL                                             = "true"
 PERSES_DATASOURCE_PROJECT_DISABLE                                           = "true"
+PERSES_DATASOURCE_PROXY_ALLOWED_NETWORKS_0                                  = "0.250.250.254/32"
 PERSES_DATASOURCE_PROXY_HTTP_ALLOWED_SCHEMES_0                              = "https"
 PERSES_PLUGIN_ENABLED_0                                                     = "Prometheus"
 PERSES_PLUGIN_ENABLED_1                                                     = "TimeSeriesChart"
