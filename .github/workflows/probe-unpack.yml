@@ -1,0 +1,36 @@
+name: probe-unpack
+on:
+  push:
+    branches: [probe/unpack]
+permissions:
+  contents: read
+concurrency:
+  group: probe-unpack
+  cancel-in-progress: true
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Perses unpacking its modules into a folder of the host, deleted between starts
+        run: |
+          set -u
+          I=persesdev/perses@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d
+          H=http://127.0.0.1:18080; docker pull -q "$I"
+          start(){
+            docker rm -fv unpack >/dev/null 2>&1
+            docker run -d --name unpack -p 127.0.0.1:18080:8080 --user "$(id -u):$(id -g)" --cap-drop ALL "$@" -e PERSES_DATABASE_FILE_FOLDER=/tmp/db "$I" >/dev/null
+            for _ in $(seq 240); do curl -sf -o /dev/null "$H/api/v1/health" && return; sleep .5; done
+            echo "never answered"; docker logs unpack
+          }
+          judge(){
+            echo "$1 #$2: loaded=$(curl -s "$H/api/v1/plugins" | jq length) module=$(curl -s -o /dev/null -w '%{http_code}' "$H/plugins/TimeSeriesChart/mf-manifest.json") $(docker logs unpack 2>&1 | grep unzip | cut -c1-300)"
+          }
+          bound="-e PERSES_PLUGIN_PATH=/perses/plugins"
+          D="$PWD/same"; mkdir -p "$D"; start -v "$D:/perses" $bound; judge first 0
+          for i in $(seq 20); do docker rm -fv unpack >/dev/null; rm -rf "$D/plugins"; start -v "$D:/perses" $bound; judge deleted "$i"; done
+          for i in $(seq 20); do docker rm -fv unpack >/dev/null; rm -rf "$D/plugins"; sleep 15; start -v "$D:/perses" $bound; judge deleted-15s "$i"; done
+          for i in $(seq 10); do start -e PERSES_PLUGIN_PATH=/var/tmp/plugins; judge container-layer "$i"; done
+          echo "health path with no module loaded:"
+          start -v "$D:/perses" -e PERSES_PLUGIN_PATH=/perses/refused/plugins -v /dev/null:/perses/refused; judge refused 1
+          curl -s -o /dev/null -w 'its own health %{http_code}\n' "$H/api/v1/health"; docker rm -fv unpack >/dev/null
