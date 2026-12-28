@@ -79,7 +79,7 @@ fn only_a_name_perses_keeps_as_it_is_identifies_a_dashboard() {
 #[tokio::test]
 async fn the_datasource_trusts_the_one_certificate_with_its_key_kept_in_the_secret() {
     let presented = tls(axum::Router::new())
-        .map(|served| served.certificate.clone())
+        .map(|served| served.certificate.to_vec())
         .unwrap_or_default();
     let source = Datasource {
         address: "https://host.docker.internal:8443/api/metrics/query".to_owned(),

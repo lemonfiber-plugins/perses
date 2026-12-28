@@ -283,7 +283,7 @@ impl Rendering for Perses {
         let address = taken(source)?;
         let dashboards = drawn(wanted)?;
         let mark = shaping::mark(source);
-        let standing = self.standing().await.map_err(unshared)?;
+        let standing = self.standing().await.map_err(|why| unshared(&why))?;
         let presented = standing
             .datasource
             .as_deref()
@@ -325,7 +325,9 @@ impl Rendering for Perses {
             dashboards,
             datasource: Some(datasource),
         };
-        self.written(&files, &standing).await.map_err(unshared)?;
+        self.written(&files, &standing)
+            .await
+            .map_err(|why| unshared(&why))?;
         self.took_up(&token, wanted, &mark).await?;
         Ok(handed)
     }
@@ -386,7 +388,7 @@ fn drawn(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
 }
 
 /// A file that could not be written or read.
-fn unshared(why: Unshared) -> Failure {
+fn unshared(why: &Unshared) -> Failure {
     refused(&format!("its provisioning could not be reached: {why}"))
 }
 

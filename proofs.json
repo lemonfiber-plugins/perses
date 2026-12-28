@@ -9,6 +9,12 @@
       "detail": ""
     },
     {
+      "id": "perses.draws",
+      "kind": "proof",
+      "outcome": "passed",
+      "detail": ""
+    },
+    {
       "id": "perses.guarded",
       "kind": "proof",
       "outcome": "passed",

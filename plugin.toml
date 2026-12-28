@@ -28,16 +28,17 @@ tag         = "v0.55.2"
 port        = 13001
 listens     = 8080
 bind        = "lan"
-# Measured with the image pulled: its first start unpacks 32 modules, 266 MB, before it opens
-# its listener, and answered in 28s at the slowest; a later start answered in 12s.
-health      = { kind = "http", path = "/api/v1/health", timeout_s = 120 }
+# The page of the module that draws a series, which answers only once Perses unpacked every
+# module of its image, 266 MB, and loaded this one: its own health answers with none loaded.
+# Measured with the image pulled, a new container answered in 28s at the slowest.
+health      = { kind = "http", path = "/plugins/TimeSeriesChart/mf-manifest.json", timeout_s = 120 }
 criticality = "enhancing"
-memory_mib  = 60
+# Its resident set peaked at 93 MiB with a dashboard of twelve panels open and refreshing.
+memory_mib  = 100
 reaches     = ""
 asks_for    = "Nothing beyond this machine. Perses has no usage report and no update check, and it is held inside the stack, so nothing it asked for would get out. The numbers it draws are kept by lemonfiber itself, on this machine and outside the stack, so installing it asks you to approve core@perses, which lets it ask lemonfiber for them and nothing else."
 config_path = "/perses"
 user_mode   = "uid"
-rebuilt     = ["plugins"]
 # In memory: what Perses holds is what its provisioning says, read again at each start.
 tmpfs       = ["/tmp"]
 network     = { internal = true }
@@ -49,7 +50,7 @@ PERSES_DATASOURCE_PROJECT_DISABLE                                           = "t
 PERSES_DATASOURCE_PROXY_HTTP_ALLOWED_SCHEMES_0                              = "https"
 PERSES_PLUGIN_ENABLED_0                                                     = "Prometheus"
 PERSES_PLUGIN_ENABLED_1                                                     = "TimeSeriesChart"
-PERSES_PLUGIN_PATH                                                          = "/perses/plugins"
+PERSES_PLUGIN_PATH                                                          = "/var/tmp/plugins"
 PERSES_PROVISIONING_ENABLE_WATCH                                            = "true"
 PERSES_PROVISIONING_FOLDERS_0                                               = "/perses/provisioning"
 PERSES_SECURITY_AUTHENTICATION_DISABLE_SIGN_UP                              = "true"
@@ -83,6 +84,19 @@ the release it is, which says the pinned image started and carries it.
 """
 request = { method = "GET", path = "/api/v1/health" }
 expect  = { status = 200, json = { "/database" = true, "/version" = "0.55.2" } }
+
+[[proof]]
+id      = "perses.draws"
+service = "perses"
+title   = "Perses holds the module a dashboard is drawn with"
+fixture = "recordings/perses/module.json"
+why     = """
+Perses unpacks its modules as it starts. One that could not still says it is
+healthy and draws nothing until it starts again, so its health is read from
+the module a panel is drawn with, which only a Perses that loaded it serves.
+"""
+request = { method = "GET", path = "/plugins/TimeSeriesChart/mf-manifest.json" }
+expect  = { status = 200, json = { "/name" = "TimeSeriesChart" } }
 
 [[proof]]
 id      = "perses.guarded"

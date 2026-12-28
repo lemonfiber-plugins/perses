@@ -28,8 +28,8 @@ crate built on the core's adapter kit, into the image `ghcr.io/lemonfiber-plugin
   presents.
 - **That key is in one file**, `provisioning/datasource.json` in Perses' own directory,
   which only the account your stack runs as can read.
-- **Its first start takes about half a minute**, unpacking 266 MB of modules into its own
-  directory. A backup leaves them out.
+- **A new container takes up to half a minute to answer**, unpacking 266 MB of modules inside
+  itself. They are in none of your folders, and go with the container.
 
 ## What is here
 

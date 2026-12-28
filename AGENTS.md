@@ -41,8 +41,11 @@ image the `Dockerfile` builds. `release.yml` publishes that image from every com
 - **The secret and the datasource carry a mark**, a digest of the address, the key and the
   certificate, since Perses shows neither the key nor the certificate it holds. `provision`
   answers once Perses holds the dashboards and that mark.
-- **Perses is ready only with its modules loaded.** One that could not unpack them answers
-  its health as up and takes no dashboard.
+- **Perses is healthy only with its modules loaded.** One that could not unpack them answers
+  its own health as up and draws nothing until it starts again, so its health is read from a
+  module's page, and the adapter is ready only with both modules it needs.
+- **The modules are unpacked inside the container**, on `/var/tmp`, never in the directory
+  lemonfiber mounts.
 - **No `unwrap`, `expect`, `panic` or indexing** outside tests. The lints in `Cargo.toml`
   are the core's.
 - **The core's crates move with the train.** The `rev` in `Cargo.toml` is the core commit

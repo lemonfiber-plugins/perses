@@ -115,7 +115,7 @@
         }
       },
       "plugin": {
-        "path": "/perses/plugins",
+        "path": "/var/tmp/plugins",
         "archive_paths": [
           "/etc/perses/plugins-archive"
         ],
