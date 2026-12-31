@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::credential::{spelled_as_a_key, Holding};
-use lemonfiber_adapter_kit::guarding::own;
+use lemonfiber_adapter_kit::guarding::{sentence, Part};
 use lemonfiber_adapter_kit::presented;
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
 use lemonfiber_pinned::Https;
@@ -138,12 +138,13 @@ impl Perses {
     }
 
     /// What Perses answers at `path`, asked under `token` where there is one.
-    async fn read(&self, path: &str, token: Option<&str>) -> Result<Value, Failure> {
+    async fn read(&self, path: &'static str, token: Option<&str>) -> Result<Value, Failure> {
         let headers = token
             .map(|token| ("Authorization".to_owned(), format!("Bearer {token}")))
             .into_iter()
             .collect();
         said(
+            path,
             &self.sent(Method::Get, path, headers, None).await?,
             &[401, 403],
         )
@@ -165,7 +166,7 @@ impl Perses {
                 Some(account.to_string()),
             )
             .await?;
-        let token = said(&answer, &[400, 401, 403])?
+        let token = said(SIGN_IN, &answer, &[400, 401, 403])?
             .get("access_token")
             .and_then(Value::as_str)
             .map(str::to_owned)
@@ -268,9 +269,11 @@ impl Perses {
                 return Ok(());
             }
             if started.elapsed() >= HELD_WITHIN {
-                return Err(refused(
-                    "it did not take up what it was provisioned with within 10 seconds",
-                ));
+                return Err(refused_saying(&[
+                    Part::Own("it did not take up what it was provisioned with within "),
+                    Part::Number(HELD_WITHIN.as_secs()),
+                    Part::Own(" seconds"),
+                ]));
             }
             tokio::time::sleep(ASKED_EVERY).await;
         }
@@ -332,33 +335,39 @@ impl Rendering for Perses {
     }
 }
 
-/// What Perses answered, unauthorised where its status is one of `barred`.
-fn said(answer: &Response, barred: &[u16]) -> Result<Value, Failure> {
+/// What Perses answered at `path`, unauthorised where its status is one of `barred`.
+fn said(path: &'static str, answer: &Response, barred: &[u16]) -> Result<Value, Failure> {
     if barred.contains(&answer.status) {
         return Err(Failure::Unauthorised {
             service: SERVICE.to_owned(),
         });
     }
     if !answer.is_success() {
-        return Err(refused("it answered with an error"));
+        return Err(refused_saying(&[
+            Part::Own("it answered "),
+            Part::Number(answer.status.into()),
+            Part::Own(" at "),
+            Part::Own(path),
+        ]));
     }
-    serde_json::from_str(&answer.body).map_err(|_| refused("it answered unreadably"))
+    serde_json::from_str(&answer.body)
+        .map_err(|_| refused_saying(&[Part::Own("it answered unreadably at "), Part::Own(path)]))
 }
 
 /// The address `source` names, where it is one Perses can be pointed at with a key and a
 /// certificate to pin.
 fn taken(source: &Datasource) -> Result<Https, Failure> {
     let address = Https::parse(&source.address)
-        .ok_or_else(|| disallowed("the datasource's address is no https address"))?;
+        .ok_or_else(|| disallowed(&[Part::Own("the datasource's address is no https address")]))?;
     if !lemonfiber_pinned::is_pin(&source.pin) {
-        return Err(disallowed(
+        return Err(disallowed(&[Part::Own(
             "the digest to pin is no SHA-256 in lower-case hexadecimal",
-        ));
+        )]));
     }
     if !spelled_as_a_key(&source.key) {
-        return Err(disallowed(
+        return Err(disallowed(&[Part::Own(
             "the datasource's key is not spelled as a key is",
-        ));
+        )]));
     }
     Ok(address)
 }
@@ -368,9 +377,10 @@ fn drawn(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     let mut files = BTreeMap::new();
     for dashboard in dashboards {
         if !shaping::identifies(&dashboard.name) {
-            return Err(disallowed(
-                "Perses holds no dashboard of the name one is given",
-            ));
+            return Err(disallowed(&[
+                Part::Own("Perses holds no dashboard named "),
+                Part::Asked(&dashboard.name),
+            ]));
         }
         files.insert(
             format!("{}{DRAWN}", dashboard.name),
@@ -380,35 +390,36 @@ fn drawn(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     if files.len() == dashboards.len() {
         Ok(files)
     } else {
-        Err(disallowed("two dashboards share a name"))
+        Err(disallowed(&[Part::Own("two dashboards share a name")]))
     }
 }
 
 /// A file that could not be written or read.
 fn unshared(why: &Unshared) -> Failure {
-    refused(match why {
-        Unshared::Linked(_) | Unshared::Named(_) => {
-            "a file or directory of its provisioning is a link or not a plain file"
-        }
-        Unshared::Failed(..) | Unshared::Large(_) => {
-            "its provisioning could not be read or written"
-        }
-    })
+    refused_saying(&[
+        Part::Own("its provisioning could not be reached: "),
+        Part::Unshared(why),
+    ])
 }
 
-/// What Perses cannot be provisioned with, for `why`, a sentence of the adapter's own.
-fn disallowed(why: &'static str) -> Failure {
+/// What Perses cannot be provisioned with, for the sentence `parts` make together.
+fn disallowed(parts: &[Part<'_>]) -> Failure {
     Failure::Disallowed {
         service: SERVICE.to_owned(),
-        detail: own(why),
+        detail: sentence(parts),
     }
 }
 
-/// A refusal for `why`, a sentence of the adapter's own.
+/// A refusal for `why`, a sentence written into the adapter.
 fn refused(why: &'static str) -> Failure {
+    refused_saying(&[Part::Own(why)])
+}
+
+/// A refusal for the sentence `parts` make together.
+fn refused_saying(parts: &[Part<'_>]) -> Failure {
     Failure::Refused {
         service: SERVICE.to_owned(),
-        detail: own(why),
+        detail: sentence(parts),
     }
 }
 

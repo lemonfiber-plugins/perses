@@ -306,7 +306,7 @@ async fn what_perses_cannot_be_provisioned_with_is_disallowed() {
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("../out")]),
-            "Perses holds no dashboard of the name one is given",
+            "Perses holds no dashboard named \"../out\"",
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("stack"), a_dashboard("stack")]),
@@ -354,11 +354,11 @@ async fn perses_not_answering_refusing_the_account_or_answering_unreadably_says_
         ),
         (
             at_the_list(Answer::reply(500, "")),
-            "it answered with an error",
+            "it answered 500 at /api/v1/dashboards",
         ),
         (
             at_the_list(Answer::reply(200, "<html>")),
-            "it answered unreadably",
+            "it answered unreadably at /api/v1/dashboards",
         ),
     ] {
         assert_eq!(detail(asked(fake).await), said);
@@ -407,18 +407,18 @@ async fn what_perses_never_takes_up_is_said() {
 }
 
 #[tokio::test]
-async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_saying_which() {
+async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_by_name() {
     let directory = Directory::new("unreached");
     let provisioning = handed(&the_core(), &["stack"], "minted");
     let perses = directory.perses(living(&directory));
     assert!(std::fs::remove_dir(directory.dashboards()).is_ok());
     assert_eq!(
         detail(perses.provision(&provisioning).await),
-        "its provisioning could not be read or written"
+        "its provisioning could not be reached: stack.json could not be reached: its directory is not there"
     );
     assert!(std::os::unix::fs::symlink("/tmp", directory.dashboards()).is_ok());
     assert_eq!(
         detail(perses.provision(&provisioning).await),
-        "a file or directory of its provisioning is a link or not a plain file"
+        "its provisioning could not be reached: dashboards is a link or not a plain file"
     );
 }
