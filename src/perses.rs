@@ -17,6 +17,8 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::credential::{spelled_as_a_key, Holding};
+use lemonfiber_adapter_kit::guarding::own;
+use lemonfiber_adapter_kit::presented;
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
 use lemonfiber_pinned::Https;
 use lemonfiber_ports::http::{Http, Method, Request, Response, JSON};
@@ -142,7 +144,6 @@ impl Perses {
             .into_iter()
             .collect();
         said(
-            path,
             &self.sent(Method::Get, path, headers, None).await?,
             &[401, 403],
         )
@@ -151,7 +152,10 @@ impl Perses {
     /// The token Perses answers its administrator signing in with. Perses refuses a wrong
     /// password as a bad request.
     async fn signed_in(&self) -> Result<String, Failure> {
-        let password = self.password.key().map_err(|why| refused(&why))?;
+        let password = self
+            .password
+            .key()
+            .map_err(|_| refused("the password lemonfiber wrote for it could not be read"))?;
         let account = json!({ "login": ADMINISTRATOR, "password": password });
         let answer = self
             .sent(
@@ -161,11 +165,13 @@ impl Perses {
                 Some(account.to_string()),
             )
             .await?;
-        said(SIGN_IN, &answer, &[400, 401, 403])?
+        let token = said(&answer, &[400, 401, 403])?
             .get("access_token")
             .and_then(Value::as_str)
             .map(str::to_owned)
-            .ok_or_else(|| refused("it signed its administrator in with no token"))
+            .ok_or_else(|| refused("it signed its administrator in with no token"))?;
+        presented(&token);
+        Ok(token)
     }
 
     /// Every dashboard Perses holds.
@@ -262,10 +268,9 @@ impl Perses {
                 return Ok(());
             }
             if started.elapsed() >= HELD_WITHIN {
-                return Err(refused(&format!(
-                    "it did not take up what it was provisioned with within {} seconds",
-                    HELD_WITHIN.as_secs()
-                )));
+                return Err(refused(
+                    "it did not take up what it was provisioned with within 10 seconds",
+                ));
             }
             tokio::time::sleep(ASKED_EVERY).await;
         }
@@ -313,10 +318,7 @@ impl Rendering for Perses {
             None => lemonfiber_pinned::presented(&address, &source.pin, PATIENCE)
                 .await
                 .ok_or_else(|| {
-                    refused(&format!(
-                        "{} does not present the certificate it was told to pin",
-                        source.address
-                    ))
+                    refused("the datasource's address does not present the certificate it was told to pin")
                 })?,
         };
         let datasource = shaping::datasource(source, &certificate).ok_or_else(|| {
@@ -330,33 +332,32 @@ impl Rendering for Perses {
     }
 }
 
-/// What Perses answered at `path`, unauthorised where its status is one of `barred`.
-fn said(path: &str, answer: &Response, barred: &[u16]) -> Result<Value, Failure> {
+/// What Perses answered, unauthorised where its status is one of `barred`.
+fn said(answer: &Response, barred: &[u16]) -> Result<Value, Failure> {
     if barred.contains(&answer.status) {
         return Err(Failure::Unauthorised {
             service: SERVICE.to_owned(),
         });
     }
     if !answer.is_success() {
-        return Err(refused(&format!("it answered {} at {path}", answer.status)));
+        return Err(refused("it answered with an error"));
     }
-    serde_json::from_str(&answer.body)
-        .map_err(|_| refused(&format!("it answered unreadably at {path}")))
+    serde_json::from_str(&answer.body).map_err(|_| refused("it answered unreadably"))
 }
 
 /// The address `source` names, where it is one Perses can be pointed at with a key and a
 /// certificate to pin.
 fn taken(source: &Datasource) -> Result<Https, Failure> {
     let address = Https::parse(&source.address)
-        .ok_or_else(|| disallowed("the datasource's address is no https address".to_owned()))?;
+        .ok_or_else(|| disallowed("the datasource's address is no https address"))?;
     if !lemonfiber_pinned::is_pin(&source.pin) {
         return Err(disallowed(
-            "the digest to pin is no SHA-256 in lower-case hexadecimal".to_owned(),
+            "the digest to pin is no SHA-256 in lower-case hexadecimal",
         ));
     }
     if !spelled_as_a_key(&source.key) {
         return Err(disallowed(
-            "the datasource's key is not spelled as a key is".to_owned(),
+            "the datasource's key is not spelled as a key is",
         ));
     }
     Ok(address)
@@ -367,10 +368,9 @@ fn drawn(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     let mut files = BTreeMap::new();
     for dashboard in dashboards {
         if !shaping::identifies(&dashboard.name) {
-            return Err(disallowed(format!(
-                "Perses holds no dashboard named {:?}",
-                dashboard.name
-            )));
+            return Err(disallowed(
+                "Perses holds no dashboard of the name one is given",
+            ));
         }
         files.insert(
             format!("{}{DRAWN}", dashboard.name),
@@ -380,28 +380,35 @@ fn drawn(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     if files.len() == dashboards.len() {
         Ok(files)
     } else {
-        Err(disallowed("two dashboards share a name".to_owned()))
+        Err(disallowed("two dashboards share a name"))
     }
 }
 
 /// A file that could not be written or read.
 fn unshared(why: &Unshared) -> Failure {
-    refused(&format!("its provisioning could not be reached: {why}"))
+    refused(match why {
+        Unshared::Linked(_) | Unshared::Named(_) => {
+            "a file or directory of its provisioning is a link or not a plain file"
+        }
+        Unshared::Failed(..) | Unshared::Large(_) => {
+            "its provisioning could not be read or written"
+        }
+    })
 }
 
-/// What Perses cannot be provisioned with, saying why.
-fn disallowed(why: String) -> Failure {
+/// What Perses cannot be provisioned with, for `why`, a sentence of the adapter's own.
+fn disallowed(why: &'static str) -> Failure {
     Failure::Disallowed {
         service: SERVICE.to_owned(),
-        detail: why,
+        detail: own(why),
     }
 }
 
-/// A refusal saying `detail`.
-fn refused(detail: &str) -> Failure {
+/// A refusal for `why`, a sentence of the adapter's own.
+fn refused(why: &'static str) -> Failure {
     Failure::Refused {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(why),
     }
 }
 

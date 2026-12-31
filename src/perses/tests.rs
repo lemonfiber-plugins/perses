@@ -249,10 +249,7 @@ async fn an_address_presenting_another_certificate_is_refused_and_nothing_writte
 
     assert_eq!(
         said,
-        format!(
-            "{} does not present the certificate it was told to pin",
-            provisioning.datasource.address
-        )
+        "the datasource's address does not present the certificate it was told to pin"
     );
     assert!(files(&directory.dashboards()).is_empty());
     assert!(files(&directory.provisioning()).is_empty());
@@ -309,7 +306,7 @@ async fn what_perses_cannot_be_provisioned_with_is_disallowed() {
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("../out")]),
-            "Perses holds no dashboard named \"../out\"",
+            "Perses holds no dashboard of the name one is given",
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("stack"), a_dashboard("stack")]),
@@ -357,11 +354,11 @@ async fn perses_not_answering_refusing_the_account_or_answering_unreadably_says_
         ),
         (
             at_the_list(Answer::reply(500, "")),
-            "it answered 500 at /api/v1/dashboards",
+            "it answered with an error",
         ),
         (
             at_the_list(Answer::reply(200, "<html>")),
-            "it answered unreadably at /api/v1/dashboards",
+            "it answered unreadably",
         ),
     ] {
         assert_eq!(detail(asked(fake).await), said);
@@ -376,7 +373,10 @@ async fn perses_not_answering_refusing_the_account_or_answering_unreadably_says_
             "password",
         )),
     );
-    assert!(detail(unkeyed.dashboards().await).starts_with("upstream.json could not be read"));
+    assert_eq!(
+        detail(unkeyed.dashboards().await),
+        "the password lemonfiber wrote for it could not be read"
+    );
 }
 
 #[tokio::test]
@@ -407,18 +407,18 @@ async fn what_perses_never_takes_up_is_said() {
 }
 
 #[tokio::test]
-async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_by_name() {
+async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_saying_which() {
     let directory = Directory::new("unreached");
     let provisioning = handed(&the_core(), &["stack"], "minted");
     let perses = directory.perses(living(&directory));
     assert!(std::fs::remove_dir(directory.dashboards()).is_ok());
     assert_eq!(
         detail(perses.provision(&provisioning).await),
-        "its provisioning could not be reached: stack.json could not be reached: its directory is not there"
+        "its provisioning could not be read or written"
     );
     assert!(std::os::unix::fs::symlink("/tmp", directory.dashboards()).is_ok());
     assert_eq!(
         detail(perses.provision(&provisioning).await),
-        "its provisioning could not be reached: dashboards is a link or not a plain file"
+        "a file or directory of its provisioning is a link or not a plain file"
     );
 }
