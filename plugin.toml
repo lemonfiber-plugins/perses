@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/40276df1bf7b7b35db7055c8a9e5ca4a3f33619d/contract/plugin-manifest.schema.json
 # Perses as the metrics renderer, standing in for Grafana (F14-R31). It is held inside the
 # stack, draws only what lemonfiber provisions and lets nobody save anything in it. The
 # adapter this repository builds speaks lemonfiber's metrics.render contract in front of it,
@@ -78,6 +78,12 @@ fronts        = "perses"
 shares_config = "/perses"
 posture       = "confined"
 upstream      = { password = { secret = "admin-password" } }
+
+[service.offers."metrics.render@1"]
+operations = [
+  "dashboards",
+  "provision",
+]
 
 [[secret]]
 id     = "admin-password"

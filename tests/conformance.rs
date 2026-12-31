@@ -52,11 +52,7 @@ fn every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_w
 #[test]
 fn the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it() {
     assert_eq!(
-        unsaid(
-            &root(),
-            "perses-adapter",
-            &perses_adapter::adapter::about().speaks
-        ),
+        unsaid(&root(), "perses-adapter", &perses_adapter::adapter::about()),
         Vec::<String>::new()
     );
 }
